@@ -1,0 +1,6 @@
+dist
+.astro
+.cloudflare
+pnpm-lock.yaml
+public
+*.md
