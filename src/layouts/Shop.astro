@@ -1,4 +1,6 @@
 ---
+import type { ComponentProps } from "astro/types"
+
 import { bagView } from "@/lib/bag-view"
 import { isDemo } from "@/lib/config"
 import { getCart } from "@/lib/data/cart"
@@ -7,10 +9,10 @@ import { getMarket, listRegions } from "@/lib/data/regions"
 import { shop } from "@/lib/shop"
 import Footer from "@/components/blocks/Footer.astro"
 import Header from "@/components/blocks/Header.astro"
-import Base, { type Props as BaseProps } from "@/layouts/Base.astro"
+import Base from "@/layouts/Base.astro"
 
 /** Every page of the shop but the checkout: the header with the bag, and the footer. */
-type Props = BaseProps
+type Props = ComponentProps<typeof Base>
 const [categories, cart, market, regions] = await Promise.all([listCategories(Astro), getCart(Astro), getMarket(Astro), listRegions(Astro)])
 const links = [
   { label: shop.all, href: "/products" },

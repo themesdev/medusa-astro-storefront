@@ -55,5 +55,9 @@ export default defineConfig({
       PUBLIC_STRIPE_KEY: envField.string({ context: "client", access: "public", optional: true }),
     },
   },
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [tailwindcss()],
+    // Vite finds the icons too late by itself. Then it loads React a second time, and the first page of `pnpm dev` fails.
+    environments: { ssr: { optimizeDeps: { include: ["@lucide/astro"] } } },
+  },
 })

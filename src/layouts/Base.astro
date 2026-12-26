@@ -6,7 +6,7 @@ import { siteUrl } from "@/lib/config"
 import { shop } from "@/lib/shop"
 
 /** The bare page: what is in the head, and nothing on it yet. It asks Medusa for nothing, so the error page can use it. */
-export interface Props {
+interface Props {
   /** Without the name of the shop. Leave it out on the homepage. */
   title?: string
   description?: string
