@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useTransition } from "react"
+import { lazy, Suspense, useState, useTransition, type SubmitEvent } from "react"
 import { CircleAlert } from "lucide-react"
 import { actions } from "astro:actions"
 
@@ -45,7 +45,8 @@ export function Payment({ methods, total, problem }: { methods: PaymentMethod[];
       else setError(data?.error ?? FAILED)
     }
   }
-  const go = () => {
+  const submit = (e: SubmitEvent) => {
+    e.preventDefault()
     if (pending) return
     setError(null)
     startTransition(() => start().catch(() => setError(FAILED)))
@@ -53,33 +54,37 @@ export function Payment({ methods, total, problem }: { methods: PaymentMethod[];
 
   return (
     <div className="grid gap-6">
-      <div
-        onChange={(e) => {
-          setMethodId((e.target as unknown as HTMLInputElement).value)
-          setSecret(null)
-          setError(null)
-        }}
-      >
-        <RadioList
-          id="method"
-          name="method"
-          legend="How do you want to pay?"
-          options={methods.map((m) => ({ value: m.id, title: m.title, description: m.description }))}
-          defaultValue={method.id}
-        />
-      </div>
-      {method.kind === "stripe" && secret ? (
+      {/* A real form, so that pressing the button works from the first moment. */}
+      <form method="post" action={actions.checkout.pay.queryString} onSubmit={submit} className="grid gap-6">
+        <div
+          onChange={(e) => {
+            setMethodId((e.target as unknown as HTMLInputElement).value)
+            setSecret(null)
+            setError(null)
+          }}
+        >
+          <RadioList
+            id="method"
+            name="method"
+            legend="How do you want to pay?"
+            options={methods.map((m) => ({ value: m.id, title: m.title, description: m.description }))}
+            defaultValue={method.id}
+          />
+        </div>
+        {secret ? null : (
+          <>
+            <Problem>{error}</Problem>
+            <Button type="submit" aria-disabled={pending} aria-busy={pending} className="h-12 text-[16px]">
+              {pending ? "One moment…" : method.kind === "stripe" ? "Continue to payment details" : `Place order, ${total}`}
+            </Button>
+          </>
+        )}
+      </form>
+      {secret ? (
         <Suspense fallback={<p role="status">The payment form is on its way…</p>}>
           <StripeForm key={secret} secret={secret} total={total} />
         </Suspense>
-      ) : (
-        <>
-          <Problem>{error}</Problem>
-          <Button type="button" onClick={go} aria-disabled={pending} aria-busy={pending} className="h-12 text-[16px]">
-            {pending ? "One moment…" : method.kind === "stripe" ? "Continue to payment details" : `Place order, ${total}`}
-          </Button>
-        </>
-      )}
+      ) : null}
     </div>
   )
 }

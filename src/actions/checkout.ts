@@ -101,8 +101,10 @@ export const checkout = {
   pay: defineAction({
     accept: "form",
     handler: async (form, visit) => {
-      const { error } = await startPayment(provider(form), visit)
+      const { error, clientSecret } = await startPayment(provider(form), visit)
       if (error) return { to: null, error }
+      // Pressed before the page was ready, or without JavaScript. Stripe needs its own form on the page.
+      if (clientSecret) return { to: null, error: "The payment form was not there yet. Wait a moment and try again." }
       forget(visit)
       return placeOrder(visit)
     },

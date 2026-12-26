@@ -1,3 +1,5 @@
+import { MEDUSA_BACKEND_URL, MEDUSA_PUBLISHABLE_KEY } from "astro:env/server"
+
 import { sdk } from "@/lib/config"
 import type { Visit } from "@/lib/data/request"
 
@@ -23,7 +25,9 @@ export async function readStore<T>(visit: Visit, path: string, query: Query): Pr
   const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default
   if (!cache) return readLive<T>(path, query)
 
-  const key = new URL(path, "https://medusa-store.invalid")
+  // Every Worker on your domain shares this cache, so another shop or a test version must not find these answers.
+  const key = new URL(path, MEDUSA_BACKEND_URL)
+  key.searchParams.set("shop", MEDUSA_PUBLISHABLE_KEY ?? "")
   for (const [name, value] of Object.entries(query)) key.searchParams.set(name, String(value))
   const kept = await cache.match(key)
   if (kept) return kept.json()

@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from "react"
+import { useEffect, useState, type SubmitEvent } from "react"
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js"
 import { loadStripe, type Stripe } from "@stripe/stripe-js"
 import { actions } from "astro:actions"
@@ -7,12 +7,20 @@ import { stripeKey } from "@/lib/config-public"
 import { Problem } from "@/components/checkout/payment"
 import { Button } from "@/components/ui/button"
 
-// Loaded once per page.
+// Loaded once per page. `null` when it does not come, because of a bad connection or a blocker.
 let stripe: Promise<Stripe | null> | undefined
-const getStripe = () => (stripe ??= stripeKey ? loadStripe(stripeKey) : Promise.resolve(null))
+const getStripe = () => (stripe ??= stripeKey ? loadStripe(stripeKey).catch(() => null) : Promise.resolve(null))
 
 /** Stripe's own form. Card numbers go from the customer to Stripe and never pass through this shop. */
 export default function StripeForm({ secret, total }: { secret: string; total: string }) {
+  const [missing, setMissing] = useState(false)
+  useEffect(() => void getStripe().then((s) => setMissing(!s)), [])
+  if (missing)
+    return (
+      <Problem>
+        The payment form did not load. Check your connection, or switch off a blocker for this page, and load the page again.
+      </Problem>
+    )
   return (
     <Elements stripe={getStripe()} options={{ clientSecret: secret, appearance: { variables: { borderRadius: "10px" } } }}>
       <Pay total={total} />
