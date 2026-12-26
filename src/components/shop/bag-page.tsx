@@ -23,7 +23,7 @@ export function BagPage({ initial, delivery, hint, promise, problem }: Props) {
   const bag = useBag(initial)
   if (!bag.totals || !bag.lines.length)
     return (
-      <div className="mx-auto flex max-w-[1360px] flex-col items-center px-6 py-28 text-center">
+      <div className="mx-auto flex w-full max-w-[1360px] flex-col items-center px-6 py-28 text-center">
         <span className="grid size-12 place-items-center rounded-full bg-muted">
           <ShoppingBag className="size-5" aria-hidden />
         </span>
@@ -37,7 +37,7 @@ export function BagPage({ initial, delivery, hint, promise, problem }: Props) {
       </div>
     )
   return (
-    <div className="mx-auto max-w-[1360px] px-6 pt-10 pb-20 lg:px-10 lg:pt-14 lg:pb-28">
+    <div className="mx-auto w-full max-w-[1360px] px-6 pt-10 pb-20 lg:px-10 lg:pt-14 lg:pb-28">
       <h1
         id="bag-heading"
         tabIndex={-1}

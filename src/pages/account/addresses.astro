@@ -92,7 +92,7 @@ const small =
                   <span class="sr-only"> {name}</span>
                 </a>
                 {/* Asks once before the address goes, because it does not come back. */}
-                <details class="group flex flex-wrap items-center gap-x-4 open:flex [&::details-content]:contents">
+                <details class="group flex flex-wrap items-center gap-x-4 open:flex open:[&::details-content]:contents">
                   <summary class={cn(small, "list-none text-muted-foreground [&::-webkit-details-marker]:hidden")}>
                     <span class="group-open:hidden">
                       Remove<span class="sr-only"> {name}</span>

@@ -2,6 +2,7 @@
 import type { HttpTypes } from "@medusajs/types"
 
 import { bagLines } from "@/lib/bag-view"
+import { locale } from "@/lib/config-public"
 import { money } from "@/lib/money"
 import { shop } from "@/lib/shop"
 import { totals } from "@/lib/totals"
@@ -15,6 +16,7 @@ interface Props {
 }
 const { order } = Astro.props
 const to = order.shipping_address
+const country = to?.country_code ? new Intl.DisplayNames(locale, { type: "region" }).of(to.country_code.toUpperCase()) : undefined
 ---
 
 <div class="mt-10 grid gap-10 border-t border-border pt-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
@@ -42,7 +44,7 @@ const to = order.shipping_address
     {to ? (
       <section>
         <h2 class="font-semibold">Going to</h2>
-        <AddressLines address={to} class="mt-1" />
+        <AddressLines address={to} country={country} class="mt-1" />
         <p class="mt-2 text-muted-foreground">{order.shipping_methods?.[0]?.name}</p>
       </section>
     ) : null}

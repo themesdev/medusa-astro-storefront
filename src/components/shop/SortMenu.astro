@@ -18,7 +18,7 @@ const { options } = Astro.props
       "cursor-pointer list-none gap-1.5 px-3 [&::-webkit-details-marker]:hidden",
     )}
   >
-    <span class="text-muted-foreground">Sort by</span>
+    <span class="text-foreground/75">Sort by</span>
     <span>{options.find((o) => o.current)?.label}</span>
     <ChevronDown
       class="size-4 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
