@@ -10,7 +10,7 @@ It runs without a backend. Clone it, start it, and you have a working demo shop.
 | --- | --- |
 | ![A product page with colours, sizes and stock](.github/product.webp) | ![The checkout, at the delivery step](.github/checkout.webp) |
 
-This is the Astro edition of our [Next.js storefront for Medusa](https://github.com/themesdev/medusa-nextjs-storefront). The shop is the same, so you can click through it in the [live demo of the Next.js edition](https://medusa.themes.dev).
+This is the Astro edition of our [Next.js storefront for Medusa](https://github.com/themesdev/medusa-nextjs-storefront). The shop is the same. Click through it in the [live demo](https://medusa-astro.themes.dev).
 
 ## Start
 
