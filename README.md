@@ -186,7 +186,7 @@ Need more? [themes.dev UI Pro](https://www.themes.dev/pricing/?ref=github) is th
 
 ## What we tested
 
-We ran the demo shop in Cloudflare's own runtime, from the first page to an order, with and without JavaScript. The calls to Medusa are the same as in the Next.js edition, which we tested against Medusa 2.25 with manual payment. This edition has only run against a small stand-in for Medusa, not against a real one. The Stripe form has not run against a live Stripe account in either edition. Place a test order and do a test payment before you open. If something is wrong, [tell us](https://github.com/themesdev/medusa-astro-storefront/issues).
+We ran the demo shop in Cloudflare's own runtime, from the first page to an order, with and without JavaScript. We did the same against Medusa 2.25.5 with manual payment: search, bag, discount code, checkout, order, and a customer account with addresses and orders. The Stripe form has not run against a live Stripe account. Place a test order and do a test payment before you open. If something is wrong, [tell us](https://github.com/themesdev/medusa-astro-storefront/issues).
 
 ## How it relates to Medusa's own starter
 
