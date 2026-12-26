@@ -1,0 +1,20 @@
+---
+import Shop from "@/layouts/Shop.astro"
+
+/** The account pages for someone who is not signed in: one narrow column. */
+interface Props {
+  title: string
+  text?: string
+}
+const { title, text } = Astro.props
+---
+
+<Shop title={title} noindex>
+  <div class="mx-auto w-full max-w-[512px] px-6 pt-10 pb-20 lg:pt-16 lg:pb-28">
+    <h1 class="text-[36px] leading-[1.06] font-semibold tracking-[-0.022em] text-balance lg:text-[48px]">{title}</h1>
+    {text ? <p class="mt-3 text-[17px] leading-[1.5] text-muted-foreground">{text}</p> : null}
+    <div class="mt-8 grid gap-8">
+      <slot />
+    </div>
+  </div>
+</Shop>

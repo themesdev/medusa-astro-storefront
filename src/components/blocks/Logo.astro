@@ -1,0 +1,21 @@
+---
+import { Anchor } from "@lucide/astro"
+
+import { cn } from "@/lib/utils"
+import { shop } from "@/lib/shop"
+
+interface Props {
+  class?: string
+}
+---
+
+<a
+  href="/"
+  class={cn(
+    "flex w-fit items-center gap-2 rounded-md text-[22px] leading-none font-bold tracking-[-0.03em] outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+    Astro.props.class,
+  )}
+>
+  <Anchor class="size-[1em]" stroke-width={2.25} aria-hidden="true" />
+  {shop.name}
+</a>

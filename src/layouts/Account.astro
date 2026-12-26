@@ -1,0 +1,74 @@
+---
+import type { HttpTypes } from "@medusajs/types"
+import { actions } from "astro:actions"
+
+import { isDemo } from "@/lib/config"
+import { cn } from "@/lib/utils"
+import Shop from "@/layouts/Shop.astro"
+
+/**
+ * The frame around the account. A layout is not a check: every page looks up its own customer first and sends anyone
+ * else to the sign-in page. That is why it asks for one here.
+ */
+interface Props {
+  customer: HttpTypes.StoreCustomer
+  title: string
+  text?: string
+}
+const { customer, title, text } = Astro.props
+const { pathname } = Astro.url
+const links = [
+  { label: "Orders", href: "/account", inside: pathname.startsWith("/account/orders") },
+  { label: "Addresses", href: "/account/addresses", inside: false },
+  { label: "Your details", href: "/account/details", inside: false },
+]
+const item =
+  "flex h-11 cursor-pointer items-center rounded-full px-4 text-[15px] font-medium outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 max-lg:border max-lg:border-border lg:w-full lg:rounded-lg lg:text-[16px]"
+---
+
+<Shop title={title} noindex>
+  <div class="mx-auto grid w-full max-w-[1360px] gap-8 px-6 pt-8 pb-20 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16 lg:px-10 lg:pt-14 lg:pb-28">
+    <div>
+      <nav aria-label="Your account">
+        <ul class="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
+          {links.map((l) => {
+            const here = pathname === l.href
+            return (
+              <li>
+                <a
+                  href={l.href}
+                  aria-current={here ? "page" : l.inside ? "true" : undefined}
+                  class={cn(item, (here || l.inside) && "bg-primary text-primary-foreground hover:bg-primary/85 max-lg:border-primary")}
+                >
+                  {l.label}
+                </a>
+              </li>
+            )
+          })}
+          <li>
+            <form method="post" action={actions.account.signOut.queryString}>
+              <button type="submit" class={item}>
+                Sign out
+              </button>
+            </form>
+          </li>
+        </ul>
+      </nav>
+      <p class="mt-4 text-[14px] leading-[1.5] text-muted-foreground lg:px-4">
+        Signed in as <span class="break-words text-foreground">{customer.email}</span>
+        {isDemo ? <span class="mt-1 block">A demo account. It lives in this browser only.</span> : null}
+      </p>
+    </div>
+    <div class="min-w-0">
+      <slot name="before" />
+      <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div class="min-w-0">
+          <h1 class="text-[36px] leading-[1.06] font-semibold tracking-[-0.022em] text-balance lg:text-[48px]">{title}</h1>
+          {text ? <p class="mt-3 max-w-[60ch] text-[17px] leading-[1.5] text-muted-foreground">{text}</p> : null}
+        </div>
+        <slot name="action" />
+      </div>
+      <slot />
+    </div>
+  </div>
+</Shop>

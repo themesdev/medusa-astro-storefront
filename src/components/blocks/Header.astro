@@ -1,0 +1,190 @@
+---
+import { Menu, Search, ShoppingBag, UserRound, X } from "@lucide/astro"
+
+import type { BagView } from "@/lib/bag-view"
+import { shop } from "@/lib/shop"
+import Logo from "@/components/blocks/Logo.astro"
+import SearchForm from "@/components/blocks/SearchForm.astro"
+import { BagDrawer } from "@/components/shop/bag-drawer"
+
+interface Props {
+  nav: { label: string; href: string }[]
+  bag: BagView
+}
+const { nav, bag } = Astro.props
+const utility = [
+  { label: "Delivery and returns", href: "/delivery" },
+  { label: "Your account", href: "/account" },
+  { label: "Your bag", href: "/cart" },
+]
+const current = (href: string) => (Astro.url.pathname === href ? "page" : undefined)
+const iconButton =
+  "relative grid size-11 cursor-pointer place-items-center rounded-full text-foreground outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+---
+
+<header class="group/header relative z-40 bg-background">
+  <div class="hidden bg-muted/70 lg:block">
+    <div class="mx-auto flex h-9 max-w-[1360px] items-center justify-between px-10 text-[13px]">
+      <p class="text-foreground/75">{shop.promise}</p>
+      <ul class="flex items-center gap-6">
+        {utility.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              class="rounded-sm font-medium outline-none hover:underline hover:underline-offset-4 focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-b border-border">
+    <div class="mx-auto grid h-16 max-w-[1360px] grid-cols-[1fr_auto] items-center gap-2 px-6 lg:h-[72px] lg:grid-cols-[1fr_auto_1fr] lg:gap-6 lg:px-10">
+      <Logo />
+      <nav aria-label="Main" class="hidden lg:block">
+        <ul class="flex items-center gap-1">
+          {nav.map((l) => (
+            <li>
+              <a
+                href={l.href}
+                aria-current={current(l.href)}
+                class="flex h-11 items-center rounded-full px-4 text-[16px] font-semibold decoration-2 underline-offset-[10px] outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:underline"
+              >
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="flex items-center justify-end gap-1">
+        <SearchForm id="q" class="mr-2 hidden xl:block" size="h-11 w-[248px] text-[15px]" />
+        {/* The browser opens and closes this and the menu: Escape, a press beside it and `aria-expanded` all come with it. */}
+        <button type="button" popovertarget="search" class:list={[iconButton, "xl:hidden"]}>
+          <Search class="size-[22px]" aria-hidden="true" />
+          <span class="sr-only">Search the shop</span>
+        </button>
+        {/* On the smallest phones there is no room for it here. There it is in the menu only. */}
+        <a href="/account" class:list={[iconButton, "max-[374px]:hidden"]}>
+          <UserRound class="size-[22px]" aria-hidden="true" />
+          <span class="sr-only">Your account</span>
+        </a>
+        {/* Opens the drawer. Without JavaScript it is a link to the bag page. */}
+        <a href="/cart" data-bag-link aria-haspopup="dialog" class={iconButton}>
+          <ShoppingBag class="size-[22px]" aria-hidden="true" />
+          <span
+            data-bag-count
+            aria-hidden="true"
+            hidden={!bag.count}
+            class="absolute top-1 right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[11px] leading-none font-semibold text-primary-foreground tabular-nums [&[hidden]]:hidden"
+          >
+            {bag.count}
+          </span>
+          <span class="sr-only">
+            Open your bag, <span data-bag-words>{bag.count === 1 ? "1 item" : `${bag.count} items`}</span>
+          </span>
+        </a>
+        <button type="button" popovertarget="menu" class:list={[iconButton, "lg:hidden"]}>
+          <Menu class="size-[22px] group-has-[#menu:popover-open]/header:hidden" aria-hidden="true" />
+          <X class="hidden size-[22px] group-has-[#menu:popover-open]/header:block" aria-hidden="true" />
+          <span class="sr-only">Menu</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div
+    id="search"
+    popover
+    class="absolute inset-x-0 top-16 bottom-auto m-0 w-full max-w-none border-b border-border bg-background px-6 py-5 shadow-lg lg:top-[108px] lg:px-10 xl:hidden"
+  >
+    <SearchForm id="qs" size="h-12 text-[16px]" autofocus />
+  </div>
+
+  <div
+    id="menu"
+    popover
+    class="absolute inset-x-0 top-16 bottom-auto m-0 w-full max-w-none border-b border-border bg-background px-6 pt-2 pb-8 text-foreground shadow-lg lg:hidden"
+  >
+    <nav aria-label="Main (mobile)">
+      <ul>
+        {nav.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              aria-current={current(l.href)}
+              class="flex h-14 items-center border-b border-border text-[22px] leading-[1.15] font-semibold tracking-[-0.01em] decoration-2 underline-offset-8 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:underline"
+            >
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <ul class="mt-6 grid grid-cols-2 gap-x-4 gap-y-1 text-[15px]">
+      {utility.map((l) => (
+        <li>
+          <a
+            href={l.href}
+            class="flex h-11 items-center rounded-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {l.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-4 border-t border-border pt-4 text-[14px] leading-[1.5] text-muted-foreground">{shop.promise}</p>
+  </div>
+</header>
+
+{/* A closed dialog is not visible, so `client:visible` waits: React comes only when somebody opens the bag. */}
+<dialog
+  id="bag"
+  tabindex="-1"
+  autofocus
+  aria-labelledby="bag-title"
+  class="drawer m-0 ml-auto h-dvh max-h-none w-[440px] max-w-full border-l border-border bg-background text-foreground shadow-xl outline-none data-behind:*:invisible"
+>
+  <div class="flex h-full flex-col">
+    <BagDrawer client:visible initial={bag} />
+  </div>
+</dialog>
+
+<script>
+  import { BAG_OPEN, bagStore } from "@/lib/bag-store"
+
+  const dialog = document.querySelector<HTMLDialogElement>("#bag")!
+
+  const open = () => {
+    if (dialog.open) return
+    // The bag changed on this page and the drawer has not woken up yet: do not flash the old one.
+    const behind = () => Boolean(bagStore.get()) && !dialog.hasAttribute("data-live")
+    dialog.toggleAttribute("data-behind", behind())
+    if (behind())
+      new MutationObserver((_, o) => (o.disconnect(), dialog.removeAttribute("data-behind"))).observe(dialog, {
+        attributeFilter: ["data-live"],
+      })
+    dialog.showModal()
+  }
+
+  document.addEventListener(BAG_OPEN, open)
+  document.querySelector("[data-bag-link]")!.addEventListener("click", (e) => {
+    const { ctrlKey, metaKey, shiftKey } = e as MouseEvent
+    if (ctrlKey || metaKey || shiftKey) return // a new tab
+    e.preventDefault()
+    open()
+  })
+  // A press beside the drawer lands on the dialog itself.
+  dialog.addEventListener("click", (e) => e.target === dialog && dialog.close())
+
+  bagStore.subscribe(() => {
+    const count = bagStore.get()?.count ?? 0
+    const badge = document.querySelector<HTMLElement>("[data-bag-count]")!
+    badge.textContent = String(count)
+    badge.hidden = !count
+    document.querySelector("[data-bag-words]")!.textContent = count === 1 ? "1 item" : `${count} items`
+  })
+</script>

@@ -1,0 +1,19 @@
+---
+import { CircleAlert } from "@lucide/astro"
+
+import { cn } from "@/lib/utils"
+
+/** What went wrong with the form as a whole. */
+interface Props {
+  text: string | null | undefined
+  class?: string
+}
+const { text, class: className } = Astro.props
+---
+
+{text ? (
+  <p role="alert" class={cn("flex items-start gap-2 text-[15px] leading-[1.45] text-destructive", className)}>
+    <CircleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+    <span>{text}</span>
+  </p>
+) : null}

@@ -1,0 +1,68 @@
+---
+import { ChevronDown } from "@lucide/astro"
+
+import type { CountryGroup } from "@/lib/data/regions"
+import type { FormState } from "@/lib/forms"
+import { cn } from "@/lib/utils"
+import { control, firstMistake } from "@/components/form/control"
+import TextField from "@/components/form/TextField.astro"
+
+/** Name and address. The same fields at checkout and in the account, so a saved address always fits. */
+interface Props {
+  state: FormState
+  initial: Record<string, string>
+  countries: CountryGroup[]
+}
+const { state, initial, countries } = Astro.props
+const country = state.values?.country_code ?? initial.country_code
+const error = state.errors.country_code
+---
+
+<TextField name="first_name" label="First name" autocomplete="given-name" state={state} value={initial.first_name} />
+<TextField name="last_name" label="Last name" autocomplete="family-name" state={state} value={initial.last_name} />
+<div class="flex flex-col gap-1.5 sm:col-span-2">
+  <label for="country_code" class="text-[15px] leading-snug font-medium">
+    Country
+  </label>
+  <div class="relative">
+    <select
+      id="country_code"
+      name="country_code"
+      autocomplete="country"
+      autofocus={firstMistake(state) === "country_code"}
+      aria-invalid={error ? "true" : undefined}
+      aria-describedby={error ? "country_code-error" : undefined}
+      class={cn(control, "appearance-none truncate pr-10")}
+    >
+      {countries.map((g) => (
+        <optgroup label={g.region}>
+          {g.countries.map((c) => (
+            <option value={c.code} selected={c.code === country}>
+              {c.name}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </select>
+    <ChevronDown class="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2" aria-hidden="true" />
+  </div>
+  {error ? (
+    <p id="country_code-error" class="text-sm text-destructive">
+      {error}
+    </p>
+  ) : null}
+</div>
+<TextField name="address_1" label="Street and house number" autocomplete="address-line1" state={state} value={initial.address_1} wide />
+<TextField
+  name="address_2"
+  label="Apartment, floor or company"
+  autocomplete="address-line2"
+  state={state}
+  value={initial.address_2}
+  optional
+  wide
+/>
+<TextField name="postal_code" label="Postcode" autocomplete="postal-code" state={state} value={initial.postal_code} />
+<TextField name="city" label="Town or city" autocomplete="address-level2" state={state} value={initial.city} />
+<TextField name="province" label="State or province" autocomplete="address-level1" state={state} value={initial.province} optional />
+<TextField name="phone" label="Phone, for the courier" type="tel" autocomplete="tel" state={state} value={initial.phone} optional />

@@ -1,0 +1,54 @@
+---
+import type { FormState } from "@/lib/forms"
+import { cn } from "@/lib/utils"
+import { control, firstMistake } from "@/components/form/control"
+
+/** A label, an input, and the mistake in it when there is one. */
+interface Props {
+  name: string
+  label: string
+  /** The answer of the server, when the form was just sent. */
+  state: FormState
+  /** What to start with. What was typed wins. */
+  value?: string | null
+  type?: "text" | "email" | "tel" | "password"
+  autocomplete: string
+  minlength?: number
+  optional?: boolean
+  /** Both columns of the form. */
+  wide?: boolean
+  hint?: string
+}
+const { name, label, state, value, type = "text", autocomplete, minlength, optional, wide, hint } = Astro.props
+const error = state.errors[name]
+---
+
+<div class={cn("flex flex-col gap-1.5", wide && "sm:col-span-2")}>
+  <label for={name} class="text-[15px] leading-snug font-medium">
+    {label}
+    {optional ? <span class="font-normal text-muted-foreground"> (optional)</span> : null}
+  </label>
+  <input
+    id={name}
+    name={name}
+    type={type}
+    value={state.values?.[name] ?? value ?? ""}
+    required={!optional}
+    minlength={minlength}
+    autocomplete={autocomplete}
+    autofocus={firstMistake(state) === name}
+    aria-invalid={error ? "true" : undefined}
+    aria-describedby={error ? `${name}-error` : hint ? `${name}-hint` : undefined}
+    class={control}
+  />
+  {error ? (
+    <p id={`${name}-error`} class="text-sm text-destructive">
+      {error}
+    </p>
+  ) : null}
+  {hint && !error ? (
+    <p id={`${name}-hint`} class="text-sm text-muted-foreground">
+      {hint}
+    </p>
+  ) : null}
+</div>

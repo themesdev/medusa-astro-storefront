@@ -1,0 +1,19 @@
+---
+import { CircleCheck } from "@lucide/astro"
+
+import { cn } from "@/lib/utils"
+
+/** That it worked. */
+interface Props {
+  text: string | null | undefined
+  class?: string
+}
+const { text, class: className } = Astro.props
+---
+
+{text ? (
+  <p role="status" class={cn("flex items-start gap-2 text-[15px] leading-[1.45]", className)}>
+    <CircleCheck class="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+    <span>{text}</span>
+  </p>
+) : null}

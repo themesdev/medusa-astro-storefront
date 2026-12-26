@@ -1,0 +1,16 @@
+---
+import { cn } from "@/lib/utils"
+import { buttonVariants } from "@/components/ui/button"
+
+interface Props {
+  /** What it says while the next page is on its way. */
+  busy: string
+  variant?: "default" | "outline"
+  class?: string
+}
+const { busy, variant, class: className } = Astro.props
+---
+
+<button type="submit" data-busy={busy} class={cn(buttonVariants({ variant }), "h-12 cursor-pointer px-6 text-[16px]", className)}>
+  <slot />
+</button>

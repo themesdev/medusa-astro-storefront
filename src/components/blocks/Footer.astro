@@ -1,0 +1,105 @@
+---
+import { ChevronDown, CircleAlert, MapPin } from "@lucide/astro"
+import { actions } from "astro:actions"
+
+import { shop } from "@/lib/shop"
+import { cn } from "@/lib/utils"
+import Logo from "@/components/blocks/Logo.astro"
+import { buttonVariants } from "@/components/ui/button"
+
+interface Props {
+  groups: { title: string; links: { label: string; href: string }[] }[]
+  countries: { code: string; label: string }[]
+  country: string
+  copyright: string
+}
+const { groups, countries, country, copyright } = Astro.props
+const answer = Astro.getActionResult(actions.bag.country)
+const problem = answer?.error?.message ?? answer?.data?.error
+// The page to come back to, without the name of a form that was just sent.
+const here = new URL(Astro.url)
+here.searchParams.delete("_action")
+---
+
+<footer class="border-t border-border bg-muted/40">
+  <div class="mx-auto grid max-w-[1360px] gap-12 px-6 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-10 lg:py-16">
+    <div>
+      <Logo class="text-[26px]" />
+      <p class="mt-4 max-w-[42ch] text-[16px] leading-[1.5] text-muted-foreground">{shop.description}</p>
+      {/* The country someone shops in. It decides the currency, the prices and how an order can be delivered. */}
+      {countries.length > 1 ? (
+        <form method="post" action={actions.bag.country.queryString} class="mt-8 max-w-[380px]">
+          <input type="hidden" name="back" value={here.pathname + here.search} />
+          <label for="country" class="text-[15px] font-semibold">
+            Deliver to
+          </label>
+          <div class="mt-2 flex gap-2">
+            <div class="relative min-w-0 flex-1">
+              <MapPin
+                class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <select
+                id="country"
+                name="country"
+                class="h-11 w-full appearance-none truncate rounded-lg border border-input bg-background pr-9 pl-9 text-[15px] outline-none hover:border-foreground focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                {countries.map((c) => (
+                  <option value={c.code} selected={c.code === country}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+            </div>
+            <button type="submit" class={cn(buttonVariants({ variant: "outline" }), "h-11 px-4 text-[15px]")}>
+              Change
+              <span class="sr-only"> country</span>
+            </button>
+          </div>
+          {problem ? (
+            <p role="alert" class="mt-2 flex items-start gap-1.5 text-sm text-destructive">
+              <CircleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              {problem}
+            </p>
+          ) : null}
+        </form>
+      ) : null}
+    </div>
+    <div class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+      {groups.map((g) => (
+        <nav aria-label={g.title}>
+          <p class="text-[15px] font-semibold">{g.title}</p>
+          <ul class="mt-4 space-y-3.5">
+            {g.links.map((l) => (
+              <li>
+                <a
+                  href={l.href}
+                  class="rounded-sm text-[15px] leading-[1.25] text-muted-foreground outline-none hover:text-foreground hover:underline hover:underline-offset-4 focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+    </div>
+  </div>
+  <div class="border-t border-border bg-background">
+    <div class="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-x-8 gap-y-2 px-6 py-6 text-[14px] text-muted-foreground lg:px-10">
+      <p>{copyright}</p>
+      {shop.credit ? (
+        <a
+          href={shop.credit.href}
+          class="rounded-sm underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          {shop.credit.label}
+        </a>
+      ) : null}
+    </div>
+  </div>
+</footer>

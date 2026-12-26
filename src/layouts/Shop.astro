@@ -1,0 +1,54 @@
+---
+import { bagView } from "@/lib/bag-view"
+import { isDemo } from "@/lib/config"
+import { getCart } from "@/lib/data/cart"
+import { listCategories } from "@/lib/data/products"
+import { getMarket, listRegions } from "@/lib/data/regions"
+import { shop } from "@/lib/shop"
+import Footer from "@/components/blocks/Footer.astro"
+import Header from "@/components/blocks/Header.astro"
+import Base, { type Props as BaseProps } from "@/layouts/Base.astro"
+
+/** Every page of the shop but the checkout: the header with the bag, and the footer. */
+type Props = BaseProps
+const [categories, cart, market, regions] = await Promise.all([listCategories(Astro), getCart(Astro), getMarket(Astro), listRegions(Astro)])
+const links = [
+  { label: shop.all, href: "/products" },
+  ...categories.slice(0, 5).map((c) => ({ label: c.title, href: `/categories/${c.handle}` })),
+]
+const countries = regions
+  .flatMap((r) =>
+    (r.countries ?? []).map((c) => ({ code: c.iso_2!, label: `${c.display_name ?? c.name} (${r.currency_code.toUpperCase()})` })),
+  )
+  .sort((a, b) => a.label.localeCompare(b.label))
+---
+
+<Base {...Astro.props}>
+  <a
+    href="#main"
+    class="sr-only z-50 rounded-lg bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:absolute focus:top-3 focus:left-3"
+  >
+    Skip to the content
+  </a>
+  <Header nav={links} bag={bagView(cart)} />
+  <main id="main" class="flex flex-1 flex-col">
+    <slot />
+  </main>
+  <Footer
+    groups={[
+      { title: "Shop", links },
+      {
+        title: "Help",
+        links: [
+          { label: "Delivery and returns", href: "/delivery" },
+          { label: "Your account", href: "/account" },
+          { label: "Your bag", href: "/cart" },
+          { label: "Email us", href: `mailto:${shop.email}` },
+        ],
+      },
+    ]}
+    countries={countries}
+    country={market.country}
+    copyright={`© ${new Date().getFullYear()} ${shop.name}${isDemo ? ", a demo shop. Nothing here is for sale." : ""}`}
+  />
+</Base>

@@ -1,0 +1,36 @@
+---
+import { Search } from "@lucide/astro"
+
+import { shop } from "@/lib/shop"
+import { cn } from "@/lib/utils"
+
+interface Props {
+  id: string
+  class?: string
+  /** The height and text size of the field. */
+  size: string
+  autofocus?: boolean
+}
+const { id, class: className, size, autofocus } = Astro.props
+---
+
+<form action="/products" role="search" class={cn("relative", className)}>
+  <label for={id} class="sr-only">
+    Search the shop
+  </label>
+  <Search class="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+  <input
+    id={id}
+    name="q"
+    type="search"
+    required
+    maxlength="80"
+    autofocus={autofocus}
+    value={Astro.url.searchParams.get("q")}
+    placeholder={shop.search}
+    class={cn(
+      "w-full min-w-0 rounded-full bg-muted pr-3 pl-10 outline-none placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
+      size,
+    )}
+  />
+</form>

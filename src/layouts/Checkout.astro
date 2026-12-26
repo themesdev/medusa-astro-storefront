@@ -1,0 +1,18 @@
+---
+import Logo from "@/components/blocks/Logo.astro"
+import TextLink from "@/components/form/TextLink.astro"
+import Base from "@/layouts/Base.astro"
+---
+
+{/* No menu and no footer here: someone who is paying has one thing to do. */}
+<Base title="Checkout" noindex>
+  <header class="border-b border-border">
+    <div class="mx-auto flex h-16 max-w-[1120px] items-center justify-between px-6 text-[15px] lg:h-[72px] lg:px-10">
+      <Logo />
+      <TextLink href="/cart">Back to your bag</TextLink>
+    </div>
+  </header>
+  <main class="flex-1">
+    <slot />
+  </main>
+</Base>
