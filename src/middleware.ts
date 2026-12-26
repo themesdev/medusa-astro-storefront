@@ -1,14 +1,14 @@
 import { getActionContext } from "astro:actions"
 import { defineMiddleware } from "astro:middleware"
 
-import { isOurSize } from "@/lib/photo"
+import { isOurPhoto } from "@/lib/photo"
 
 // The address of these pages is a key: to an order, or to a new password. No other site gets to see it.
 const SECRET = /^\/(orders|account\/reset-password)(\/|$)/
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  const { pathname, searchParams } = context.url
-  if (pathname === "/_image") return isOurSize(searchParams) ? next() : new Response("Unknown size", { status: 400 })
+  // By route and not by path: Astro finds the same route for "/_image/" and other spellings.
+  if (context.routePattern === "/_image" && !isOurPhoto(context.request.url)) return new Response("Unknown photo or size", { status: 400 })
 
   // A form that was sent without JavaScript. When it worked the visitor goes on to a new page, so that reloading it does
   // not send the form again. When it did not, the same page shows what was typed and what is wrong.
@@ -31,6 +31,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
   page.headers.set("X-Content-Type-Options", "nosniff")
   page.headers.set("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'self'; object-src 'none'")
   // "same-origin" and not "no-referrer", because then a browser would no longer say where a form comes from.
-  page.headers.set("Referrer-Policy", SECRET.test(pathname) ? "same-origin" : "strict-origin-when-cross-origin")
+  page.headers.set("Referrer-Policy", SECRET.test(context.url.pathname) ? "same-origin" : "strict-origin-when-cross-origin")
   return page
 })
