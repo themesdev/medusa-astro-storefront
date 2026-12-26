@@ -1,0 +1,49 @@
+---
+import { actions } from "astro:actions"
+
+import { isDemo } from "@/lib/config"
+import { getCustomer } from "@/lib/data/customer"
+import { formState, localPath } from "@/lib/forms"
+import Notice from "@/components/form/Notice.astro"
+import Problem from "@/components/form/Problem.astro"
+import Submit from "@/components/form/Submit.astro"
+import TextField from "@/components/form/TextField.astro"
+import TextLink from "@/components/form/TextLink.astro"
+import Guest from "@/layouts/Guest.astro"
+
+const state = formState(Astro.getActionResult(actions.account.register))
+const next = localPath(state.values?.next ?? Astro.url.searchParams.get("next"))
+if (await getCustomer(Astro)) return Astro.redirect(next ?? "/account")
+---
+
+<Guest title="Create an account" text="It keeps your orders and addresses together. You can also order without one.">
+  {isDemo ? (
+    <Notice>
+      This is a demo shop. Your account stays in this browser for a week and is not stored anywhere else. Make up a password you do not use.
+    </Notice>
+  ) : null}
+  <form method="post" action={actions.account.register.queryString} novalidate class="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+    <Problem text={state.message} class="sm:col-span-2" />
+    <input type="hidden" name="next" value={next ?? ""} />
+    <TextField name="first_name" label="First name" autocomplete="given-name" state={state} />
+    <TextField name="last_name" label="Last name" autocomplete="family-name" state={state} />
+    <TextField name="email" label="Email" type="email" autocomplete="username" state={state} wide />
+    <TextField
+      name="password"
+      label="Password"
+      type="password"
+      autocomplete="new-password"
+      minlength={8}
+      hint="At least 8 characters."
+      state={state}
+      wide
+    />
+    <Submit busy="One moment…" class="sm:col-span-2">
+      Create account
+    </Submit>
+  </form>
+  <p class="-mt-2 text-[15px] text-muted-foreground">
+    Do you have an account?{" "}
+    <TextLink href={next ? `/account/sign-in?next=${encodeURIComponent(next)}` : "/account/sign-in"}>Sign in</TextLink>
+  </p>
+</Guest>

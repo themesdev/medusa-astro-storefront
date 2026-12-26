@@ -1,0 +1,28 @@
+---
+import { actions } from "astro:actions"
+
+import { bagView } from "@/lib/bag-view"
+import { isDemo } from "@/lib/config"
+import { getCart } from "@/lib/data/cart"
+import { demoHint } from "@/lib/demo/cart"
+import { shop } from "@/lib/shop"
+import { BagPage } from "@/components/shop/bag-page"
+import Shop from "@/layouts/Shop.astro"
+
+const cart = await getCart(Astro)
+const problemOf = (answer?: { data?: { error: string | null }; error?: { message: string } }) =>
+  answer?.data?.error ?? answer?.error?.message ?? null
+const line = problemOf(Astro.getActionResult(actions.bag.quantity)) ?? problemOf(Astro.getActionResult(actions.bag.removeCode))
+const code = problemOf(Astro.getActionResult(actions.bag.addCode))
+---
+
+<Shop title="Your bag" noindex>
+  <BagPage
+    client:idle
+    initial={bagView(cart)}
+    delivery={Boolean(cart?.shipping_methods?.length)}
+    hint={isDemo ? demoHint : null}
+    promise={shop.promise}
+    problem={{ line, code }}
+  />
+</Shop>

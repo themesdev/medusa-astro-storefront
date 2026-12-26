@@ -1,0 +1,30 @@
+---
+import { buttonVariants } from "@/components/ui/button"
+
+interface Props {
+  page: number
+  pages: number
+  href: (page: number) => string
+  labels?: [previous: string, next: string]
+}
+const { page, pages, href, labels = ["Previous", "Next"] } = Astro.props
+const button = buttonVariants({ variant: "outline", size: "lg", className: "h-11 px-4 text-[15px]" })
+---
+
+{pages > 1 && page <= pages ? (
+  <nav aria-label="Pages" class="mt-14 flex items-center justify-center gap-4 text-[15px]">
+    {page > 1 ? (
+      <a href={href(page - 1)} rel="prev" class={button}>
+        {labels[0]}
+      </a>
+    ) : null}
+    <p class="text-muted-foreground tabular-nums">
+      Page {page} of {pages}
+    </p>
+    {page < pages ? (
+      <a href={href(page + 1)} rel="next" class={button}>
+        {labels[1]}
+      </a>
+    ) : null}
+  </nav>
+) : null}

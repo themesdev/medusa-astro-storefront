@@ -1,0 +1,60 @@
+---
+import { actions } from "astro:actions"
+
+import { getCustomer, signInFor } from "@/lib/data/customer"
+import { formState } from "@/lib/forms"
+import { shop } from "@/lib/shop"
+import { cn } from "@/lib/utils"
+import Done from "@/components/form/Done.astro"
+import Problem from "@/components/form/Problem.astro"
+import Submit from "@/components/form/Submit.astro"
+import TextField from "@/components/form/TextField.astro"
+import { buttonVariants } from "@/components/ui/button"
+import Account from "@/layouts/Account.astro"
+
+const customer = await getCustomer(Astro)
+if (!customer) return Astro.redirect(signInFor("/account/details"))
+const state = formState(Astro.getActionResult(actions.account.saveProfile))
+const section = "grid gap-5 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16"
+const heading = "text-[22px] leading-[1.25] font-semibold tracking-[-0.01em]"
+---
+
+<Account customer={customer} title="Your details">
+  <div class="mt-8 divide-y divide-border border-t border-border">
+    <section class={section}>
+      <h2 class={heading}>Name and phone</h2>
+      <form method="post" action={actions.account.saveProfile.queryString} novalidate class="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+        <Problem text={state.message} class="sm:col-span-2" />
+        <TextField name="first_name" label="First name" autocomplete="given-name" state={state} value={customer.first_name} />
+        <TextField name="last_name" label="Last name" autocomplete="family-name" state={state} value={customer.last_name} />
+        <TextField name="phone" label="Phone" type="tel" autocomplete="tel" state={state} value={customer.phone} optional wide />
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-3 sm:col-span-2">
+          <Submit busy="Saving…">Save</Submit>
+          <Done text={state.done} />
+        </div>
+      </form>
+    </section>
+    <section class={section}>
+      <h2 class={heading}>Email</h2>
+      <p class="text-[16px] leading-[1.55]">
+        <span class="break-words">{customer.email}</span>
+        <span class="mt-1 block text-[15px] text-muted-foreground">
+          You sign in with this address. To change it, email{" "}
+          <a href={`mailto:${shop.email}`} class="text-foreground underline underline-offset-4">
+            {shop.email}
+          </a>
+          .
+        </span>
+      </p>
+    </section>
+    <section class={section}>
+      <h2 class={heading}>Password</h2>
+      <div>
+        <p class="text-[15px] leading-[1.55] text-muted-foreground">A link in an email lets you choose a new one.</p>
+        <a href="/account/forgot-password" class={cn(buttonVariants({ variant: "outline" }), "mt-4 h-11 px-5 text-[15px]")}>
+          Change your password
+        </a>
+      </div>
+    </section>
+  </div>
+</Account>

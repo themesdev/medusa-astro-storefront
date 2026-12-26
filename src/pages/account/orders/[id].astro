@@ -1,0 +1,26 @@
+---
+import { ArrowLeft } from "@lucide/astro"
+
+import { locale } from "@/lib/config-public"
+import { getCustomer, getMyOrder, orderStatus, signInFor } from "@/lib/data/customer"
+import OrderOverview from "@/components/shop/OrderOverview.astro"
+import Account from "@/layouts/Account.astro"
+
+const customer = await getCustomer(Astro)
+if (!customer) return Astro.redirect(signInFor(Astro.url.pathname))
+const order = await getMyOrder(Astro, Astro.params.id!)
+if (!order) return new Response(null, { status: 404 })
+const placed = new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(order.created_at))
+---
+
+<Account customer={customer} title={`Order ${order.display_id}`} text={`Placed on ${placed}. ${orderStatus(order)}.`}>
+  <a
+    slot="before"
+    href="/account"
+    class="mb-4 inline-flex h-7 items-center gap-1.5 rounded-sm text-[15px] text-muted-foreground outline-none hover:text-foreground hover:underline hover:underline-offset-4 focus-visible:ring-3 focus-visible:ring-ring/50"
+  >
+    <ArrowLeft class="size-4" aria-hidden="true" />
+    All your orders
+  </a>
+  <OrderOverview order={order} />
+</Account>

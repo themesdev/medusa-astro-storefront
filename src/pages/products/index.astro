@@ -1,0 +1,12 @@
+---
+import { shop } from "@/lib/shop"
+import Listing from "@/components/shop/Listing.astro"
+import Shop from "@/layouts/Shop.astro"
+
+const searched = Boolean(Astro.url.searchParams.get("q")?.trim())
+---
+
+{/* Search results are endless combinations of the same products, so search engines skip them. */}
+<Shop title={searched ? "Search" : shop.all} noindex={searched} canonical={searched ? undefined : "/products"}>
+  <Listing title={shop.all} description={shop.description} path="/products" crumbs={[{ label: "Home", href: "/" }, { label: shop.all }]} />
+</Shop>

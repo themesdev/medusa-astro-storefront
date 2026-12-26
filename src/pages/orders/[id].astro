@@ -1,0 +1,44 @@
+---
+import { CircleCheck } from "@lucide/astro"
+
+import { isDemo } from "@/lib/config"
+import { locale } from "@/lib/config-public"
+import { getCustomer } from "@/lib/data/customer"
+import { getOrder } from "@/lib/data/orders"
+import { cn } from "@/lib/utils"
+import OrderOverview from "@/components/shop/OrderOverview.astro"
+import { buttonVariants } from "@/components/ui/button"
+import Shop from "@/layouts/Shop.astro"
+
+const [order, customer] = await Promise.all([getOrder(Astro, Astro.params.id!), getCustomer(Astro)])
+if (!order) return new Response(null, { status: 404 })
+const name = order.shipping_address?.first_name
+const placed = new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(order.created_at))
+const button = cn(buttonVariants({ variant: "outline" }), "h-11 px-5 text-[15px]")
+---
+
+<Shop title="Your order" noindex>
+  <div class="mx-auto w-full max-w-[1040px] px-6 pt-12 pb-20 lg:px-10 lg:pt-16 lg:pb-28">
+    <CircleCheck class="size-9 text-success" aria-hidden="true" />
+    <h1 class="mt-4 text-[36px] leading-[1.06] font-semibold tracking-[-0.022em] text-balance break-words lg:text-[48px]">
+      Thank you{name ? `, ${name}` : ""}. We have your order.
+    </h1>
+    <p class="mt-4 max-w-[60ch] text-[17px] leading-[1.55] text-muted-foreground">
+      {isDemo
+        ? "This is a demo shop, so nothing is on its way and nothing has been charged."
+        : `Order ${order.display_id}, placed on ${placed}. We send updates to ${order.email}.`}
+    </p>
+    <OrderOverview order={order}>
+      <div class="flex flex-wrap gap-2">
+        <a href="/products" class={button}>
+          Keep shopping
+        </a>
+        {customer ? (
+          <a href="/account" class={button}>
+            All your orders
+          </a>
+        ) : null}
+      </div>
+    </OrderOverview>
+  </div>
+</Shop>

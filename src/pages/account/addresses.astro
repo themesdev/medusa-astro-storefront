@@ -1,0 +1,124 @@
+---
+import { MapPin } from "@lucide/astro"
+import { actions } from "astro:actions"
+
+import { addressValues } from "@/lib/address"
+import { getCustomer, signInFor } from "@/lib/data/customer"
+import { countryGroups, getMarket, listRegions } from "@/lib/data/regions"
+import { formState } from "@/lib/forms"
+import { cn } from "@/lib/utils"
+import AddressFields from "@/components/form/AddressFields.astro"
+import Done from "@/components/form/Done.astro"
+import Problem from "@/components/form/Problem.astro"
+import Submit from "@/components/form/Submit.astro"
+import AddressLines from "@/components/shop/AddressLines.astro"
+import Empty from "@/components/shop/Empty.astro"
+import { buttonVariants } from "@/components/ui/button"
+import Account from "@/layouts/Account.astro"
+
+const customer = await getCustomer(Astro)
+if (!customer) return Astro.redirect(signInFor("/account/addresses"))
+const [regions, market] = await Promise.all([listRegions(Astro), getMarket(Astro)])
+const countries = countryGroups(regions)
+const names = new Map(countries.flatMap((g) => g.countries.map((c) => [c.code, c.name])))
+const addresses = [...customer.addresses].sort((a, b) => Number(b.is_default_shipping) - Number(a.is_default_shipping))
+
+// One page for the list and for the form. A form that came back with a mistake says itself which address it was.
+const sent = Astro.getActionResult(actions.account.saveAddress)
+const state = formState(sent)
+const edit = sent ? state.values?.id || "new" : Astro.url.searchParams.get("edit")
+const open = addresses.find((a) => a.id === edit)
+const editing = Boolean(open) || edit === "new"
+const initial = addressValues(open ?? { first_name: customer.first_name, last_name: customer.last_name, country_code: market.country })
+const first = state.values ? state.values.is_default_shipping === "on" : Boolean(open?.is_default_shipping)
+
+const news: Record<string, string> = { saved: "Your address is saved.", removed: "The address is gone." }
+const removing = formState(Astro.getActionResult(actions.account.removeAddress))
+const small =
+  "flex h-10 cursor-pointer items-center rounded-sm underline underline-offset-4 outline-none hover:decoration-2 focus-visible:ring-3 focus-visible:ring-ring/50"
+---
+
+{editing ? (
+  <Account customer={customer} title={open ? "Change your address" : "Add an address"}>
+    <form
+      method="post"
+      action={actions.account.saveAddress.queryString}
+      novalidate
+      class="mt-8 grid max-w-[640px] gap-x-4 gap-y-5 sm:grid-cols-2"
+    >
+      <Problem text={state.message} class="sm:col-span-2" />
+      <input type="hidden" name="id" value={open?.id ?? ""} />
+      <AddressFields state={state} initial={initial} countries={countries} />
+      {/* With one address there is nothing to choose. */}
+      {addresses.some((a) => a.id !== open?.id) ? (
+        <label class="flex min-h-11 items-center gap-3 text-[15px] sm:col-span-2">
+          <input
+            type="checkbox"
+            name="is_default_shipping"
+            checked={first}
+            class="size-5 shrink-0 rounded accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          />
+          Start with this address at checkout
+        </label>
+      ) : null}
+      <div class="mt-2 flex flex-wrap gap-2 sm:col-span-2">
+        <Submit busy="Saving…">Save address</Submit>
+        <a href="/account/addresses" class={cn(buttonVariants({ variant: "outline" }), "h-12 px-6 text-[16px]")}>
+          Cancel
+        </a>
+      </div>
+    </form>
+  </Account>
+) : (
+  <Account customer={customer} title="Your addresses" text="Checkout fills these in for you.">
+    {addresses.length ? (
+      <a slot="action" href="/account/addresses?edit=new" class={cn(buttonVariants({ variant: "outline" }), "h-11 px-5 text-[15px]")}>
+        Add an address
+      </a>
+    ) : null}
+    <Done text={news[Astro.url.searchParams.get("done") ?? ""]} class="mt-6" />
+    <Problem text={removing.message} class="mt-6" />
+    {addresses.length ? (
+      <ul class="mt-8 grid gap-4 sm:grid-cols-2">
+        {addresses.map((a) => {
+          const name = [a.address_1, a.city].filter(Boolean).join(", ")
+          return (
+            <li class="flex flex-col rounded-2xl border border-border p-6 text-[15px] leading-[1.55]">
+              {a.is_default_shipping && addresses.length > 1 ? <p class="mb-2 font-semibold">First at checkout</p> : null}
+              <AddressLines address={a} country={names.get(a.country_code ?? "") ?? a.country_code?.toUpperCase()} />
+              <div class="mt-auto flex flex-wrap items-center gap-x-4 pt-4">
+                <a href={`/account/addresses?edit=${encodeURIComponent(a.id)}`} class={small}>
+                  Change
+                  <span class="sr-only"> {name}</span>
+                </a>
+                {/* Asks once before the address goes, because it does not come back. */}
+                <details class="group flex flex-wrap items-center gap-x-4 open:flex [&::details-content]:contents">
+                  <summary class={cn(small, "list-none text-muted-foreground [&::-webkit-details-marker]:hidden")}>
+                    <span class="group-open:hidden">
+                      Remove<span class="sr-only"> {name}</span>
+                    </span>
+                    <span class="hidden group-open:inline">Keep it</span>
+                  </summary>
+                  <form method="post" action={actions.account.removeAddress.queryString}>
+                    <input type="hidden" name="id" value={a.id} />
+                    <button type="submit" data-busy="Removing…" class={cn(small, "text-destructive")}>
+                      Yes, remove it
+                    </button>
+                  </form>
+                </details>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    ) : (
+      <Empty
+        title="No addresses yet"
+        text="Save one, and you do not have to type it at checkout."
+        action={{ label: "Add an address", href: "/account/addresses?edit=new" }}
+      >
+        <MapPin class="size-5" aria-hidden="true" />
+      </Empty>
+    )}
+  </Account>
+)}

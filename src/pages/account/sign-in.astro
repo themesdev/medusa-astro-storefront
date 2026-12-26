@@ -1,0 +1,59 @@
+---
+import { actions } from "astro:actions"
+
+import { isDemo } from "@/lib/config"
+import { getCustomer } from "@/lib/data/customer"
+import { sampleLogin } from "@/lib/demo/account"
+import { formState, localPath } from "@/lib/forms"
+import Done from "@/components/form/Done.astro"
+import Notice from "@/components/form/Notice.astro"
+import Problem from "@/components/form/Problem.astro"
+import Submit from "@/components/form/Submit.astro"
+import TextField from "@/components/form/TextField.astro"
+import TextLink from "@/components/form/TextLink.astro"
+import Guest from "@/layouts/Guest.astro"
+
+const state = formState(Astro.getActionResult(actions.account.signIn))
+const search = Astro.url.searchParams
+const next = localPath(state.values?.next ?? search.get("next"))
+if (await getCustomer(Astro)) return Astro.redirect(next ?? "/account")
+const news = search.has("signed-out")
+  ? "You are signed out."
+  : search.has("new-password")
+    ? "Your new password is saved. Sign in with it."
+    : null
+---
+
+<Guest title="Sign in" text="See your orders and check out without typing your address.">
+  <Done text={news} />
+  {isDemo ? (
+    <Notice>
+      This is a demo shop. There is a sample account with two orders in it, or you can create your own. What you fill in stays in this
+      browser.
+      <form method="post" action={actions.account.signIn.queryString} class="mt-3">
+        <input type="hidden" name="next" value={next ?? ""} />
+        <input type="hidden" name="email" value={sampleLogin.email} />
+        <input type="hidden" name="password" value={sampleLogin.password} />
+        <Submit busy="Opening…" variant="outline" class="h-11 px-4 text-[15px]">
+          Open the sample account
+        </Submit>
+      </form>
+    </Notice>
+  ) : null}
+  <form method="post" action={actions.account.signIn.queryString} novalidate class="grid gap-5">
+    <Problem text={state.message} />
+    <input type="hidden" name="next" value={next ?? ""} />
+    <TextField name="email" label="Email" type="email" autocomplete="username" state={state} />
+    <TextField name="password" label="Password" type="password" autocomplete="current-password" state={state} />
+    <Submit busy="Signing in…">Sign in</Submit>
+  </form>
+  <div class="-mt-2 grid gap-3 text-[15px] text-muted-foreground">
+    <p>
+      <TextLink href="/account/forgot-password">Forgot your password?</TextLink>
+    </p>
+    <p>
+      New here?{" "}
+      <TextLink href={next ? `/account/register?next=${encodeURIComponent(next)}` : "/account/register"}>Create an account</TextLink>
+    </p>
+  </div>
+</Guest>

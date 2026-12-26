@@ -1,0 +1,23 @@
+---
+import { cn } from "@/lib/utils"
+import { buttonVariants } from "@/components/ui/button"
+
+/** A list with nothing in it. The icon goes inside. */
+interface Props {
+  title: string
+  text: string
+  action: { label: string; href: string }
+}
+const { title, text, action } = Astro.props
+---
+
+<div class="mt-8 flex flex-col items-center rounded-2xl border border-border px-6 py-20 text-center">
+  <span class="grid size-11 place-items-center rounded-full bg-muted">
+    <slot />
+  </span>
+  <h2 class="mt-4 text-lg font-semibold">{title}</h2>
+  <p class="mt-1 max-w-[44ch] text-[15px] leading-[1.5] text-muted-foreground">{text}</p>
+  <a href={action.href} class={cn(buttonVariants(), "mt-5 h-11 px-5 text-[15px]")}>
+    {action.label}
+  </a>
+</div>

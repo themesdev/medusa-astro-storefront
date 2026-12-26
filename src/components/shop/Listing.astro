@@ -1,0 +1,92 @@
+---
+import { SearchX } from "@lucide/astro"
+
+import { listCategories, listProducts, PAGE_SIZE, sorts, type ProductQuery } from "@/lib/data/products"
+import { cn } from "@/lib/utils"
+import Breadcrumbs from "@/components/blocks/Breadcrumbs.astro"
+import Empty from "@/components/shop/Empty.astro"
+import PageLinks from "@/components/shop/PageLinks.astro"
+import ProductGrid from "@/components/shop/ProductGrid.astro"
+import SortMenu from "@/components/shop/SortMenu.astro"
+import { buttonVariants } from "@/components/ui/button"
+
+/** A page of products: the title, the categories, the sort menu, the grid and the page links. */
+interface Props {
+  title: string
+  description?: string
+  crumbs: { label: string; href?: string }[]
+  path: string
+  filter?: Pick<ProductQuery, "categoryId" | "collectionId">
+}
+const { title, description, crumbs, path, filter } = Astro.props
+
+const search = Astro.url.searchParams
+const q = search.get("q")?.trim().slice(0, 80) || undefined
+const sort = (sorts.find((s) => s.value === search.get("sort")) ?? sorts[0]).value
+const page = Math.max(1, Math.min(10_000, Number.parseInt(search.get("page") ?? "1", 10) || 1))
+const [{ products, count }, categories] = await Promise.all([listProducts(Astro, { ...filter, q, sort, page }), listCategories(Astro)])
+
+const href = (next: { page?: number; sort?: string }) => {
+  const query = new URLSearchParams()
+  const order = next.sort ?? sort
+  if (q) query.set("q", q)
+  if (order !== sorts[0].value) query.set("sort", order)
+  if ((next.page ?? 1) > 1) query.set("page", String(next.page))
+  return query.size ? `${path}?${query}` : path
+}
+const tabs = [{ title: "All", href: "/products" }, ...categories.map((c) => ({ title: c.title, href: `/categories/${c.handle}` }))]
+---
+
+<div class="mx-auto w-full max-w-[1360px] px-6 pt-6 pb-20 lg:px-10 lg:pt-8 lg:pb-28">
+  <Breadcrumbs items={crumbs} />
+  <h1 class="mt-6 text-[36px] leading-[1.06] font-semibold tracking-[-0.022em] text-balance break-words lg:text-[48px]">
+    {q ? `Results for “${q}”` : title}
+  </h1>
+  {description && !q ? <p class="mt-3 max-w-[60ch] text-[17px] leading-[1.5] text-muted-foreground">{description}</p> : null}
+
+  <div class="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+    <nav aria-label="Categories">
+      <ul class="flex flex-wrap gap-2">
+        {tabs.map((t) => {
+          const on = t.href === path && !q
+          return (
+            <li>
+              <a
+                href={t.href}
+                aria-current={on ? "page" : undefined}
+                class={cn(buttonVariants({ variant: on ? "default" : "outline", size: "lg" }), "rounded-full px-4")}
+              >
+                {t.title}
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+    <div class="flex flex-1 items-center justify-between gap-4 sm:justify-end">
+      <p class="text-[15px] text-muted-foreground tabular-nums">{count === 1 ? "1 product" : `${count} products`}</p>
+      {count > 1 ? (
+        <SortMenu options={sorts.map((s) => ({ label: s.label, href: href({ sort: s.value }), current: s.value === sort }))} />
+      ) : null}
+    </div>
+  </div>
+
+  {products.length ? (
+    <div class="mt-8">
+      <ProductGrid products={products} eager={4} heading="h2" />
+    </div>
+  ) : (
+    <Empty
+      title={q ? "Nothing matches that" : "Nothing here yet"}
+      text={
+        q
+          ? "Try a shorter word, or look through everything we make."
+          : "New products are on their way. Until then, look through everything we make."
+      }
+      action={{ label: "See all products", href: "/products" }}
+    >
+      <SearchX class="size-5" aria-hidden="true" />
+    </Empty>
+  )}
+  <PageLinks page={page} pages={Math.ceil(count / PAGE_SIZE)} href={(page) => href({ page })} />
+</div>

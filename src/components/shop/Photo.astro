@@ -1,0 +1,35 @@
+---
+import { ImageOff } from "@lucide/astro"
+
+import { photo } from "@/lib/photo"
+import { cn } from "@/lib/utils"
+
+/** A photo that fills its box. Products without a photo get a quiet placeholder. */
+interface Props {
+  src: string | null | undefined
+  alt: string
+  sizes: string
+  /** For the first photos on the page: load them at once. */
+  eager?: boolean
+  class?: string
+}
+const { src, alt, sizes, eager, class: className } = Astro.props
+const image = src ? photo(src, sizes) : null
+---
+
+{image ? (
+  <img
+    src={image.src}
+    srcset={image.srcSet}
+    sizes={image.sizes}
+    alt={alt}
+    loading={eager ? "eager" : "lazy"}
+    fetchpriority={eager ? "high" : undefined}
+    decoding="async"
+    class={cn("absolute inset-0 size-full object-cover", className)}
+  />
+) : (
+  <span class={cn("absolute inset-0 grid place-items-center text-muted-foreground", className)}>
+    <ImageOff class="size-6" aria-hidden="true" />
+  </span>
+)}

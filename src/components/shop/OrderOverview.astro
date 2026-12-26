@@ -1,0 +1,58 @@
+---
+import type { HttpTypes } from "@medusajs/types"
+
+import { bagLines } from "@/lib/bag-view"
+import { money } from "@/lib/money"
+import { shop } from "@/lib/shop"
+import { totals } from "@/lib/totals"
+import AddressLines from "@/components/shop/AddressLines.astro"
+import Photo from "@/components/shop/Photo.astro"
+import { PriceSummary } from "@/components/shop/price-summary"
+
+/** What is in an order, what it cost and where it goes. On the thank-you page and in the account. */
+interface Props {
+  order: HttpTypes.StoreOrder
+}
+const { order } = Astro.props
+const to = order.shipping_address
+---
+
+<div class="mt-10 grid gap-10 border-t border-border pt-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
+  <div>
+    <h2 class="text-[20px] font-semibold tracking-[-0.008em]">What you ordered</h2>
+    <ul class="mt-2 divide-y divide-border">
+      {bagLines(order).map((line) => (
+        <li class="flex items-center gap-4 py-4">
+          <span class="relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
+            <Photo src={line.image} alt="" sizes="64px" />
+          </span>
+          <p class="min-w-0 flex-1 text-[16px] leading-[1.4]">
+            <span class="font-semibold">{line.title}</span>
+            <span class="block text-[15px] text-muted-foreground">
+              {[line.detail, `Quantity ${line.quantity}`].filter(Boolean).join(", ")}
+            </span>
+          </p>
+          <p class="text-[15px] font-medium tabular-nums">{money(line.total, order.currency_code)}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="space-y-8 text-[15px] leading-[1.55]">
+    <PriceSummary totals={totals(order)} />
+    {to ? (
+      <section>
+        <h2 class="font-semibold">Going to</h2>
+        <AddressLines address={to} class="mt-1" />
+        <p class="mt-2 text-muted-foreground">{order.shipping_methods?.[0]?.name}</p>
+      </section>
+    ) : null}
+    <p class="text-muted-foreground">
+      Something not right? Email{" "}
+      <a href={`mailto:${shop.email}`} class="text-foreground underline underline-offset-4">
+        {shop.email}
+      </a>
+      .
+    </p>
+    <slot />
+  </div>
+</div>

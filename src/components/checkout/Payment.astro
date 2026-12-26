@@ -1,0 +1,50 @@
+---
+import type { HttpTypes } from "@medusajs/types"
+import { actions } from "astro:actions"
+
+import { isDemo } from "@/lib/config"
+import { stripeKey } from "@/lib/config-public"
+import { listPaymentProviders } from "@/lib/data/cart"
+import { money } from "@/lib/money"
+import { toPaymentMethods } from "@/lib/payment"
+import { shop } from "@/lib/shop"
+import { Payment as PaymentWithStripe } from "@/components/checkout/payment"
+import Notice from "@/components/form/Notice.astro"
+import Problem from "@/components/form/Problem.astro"
+import { RadioList } from "@/components/form/radio-list"
+import Submit from "@/components/form/Submit.astro"
+
+/** Step 3. Medusa works out what to pay; this page only shows it. */
+interface Props {
+  cart: HttpTypes.StoreCart
+}
+const { cart } = Astro.props
+const methods = toPaymentMethods(await listPaymentProviders(cart), { isDemo, stripeKey, total: cart.total ?? 0 })
+const total = money(cart.total ?? 0, cart.currency_code)
+
+// Only these come out of the address, so nobody can put their own words on this page with a link.
+const returned: Record<string, string> = {
+  failed: "Your payment did not go through. Nothing has been ordered. Try again, or pay another way.",
+  unsure: "We could not place your order yet. If you have paid, your payment is kept with this bag. Email us before you pay again.",
+}
+const answer = Astro.getActionResult(actions.checkout.pay)
+const problem = answer?.data?.error ?? answer?.error?.message ?? returned[Astro.url.searchParams.get("payment") ?? ""] ?? null
+---
+
+{!methods.length ? (
+  <Notice>You cannot pay online for this order yet. Email {shop.email} and we help you.</Notice>
+) : methods.some((m) => m.kind === "stripe") ? (
+  <PaymentWithStripe client:load methods={methods} total={total} problem={problem} />
+) : (
+  <form method="post" action={actions.checkout.pay.queryString} class="grid gap-6">
+    <RadioList
+      id="method"
+      name="method"
+      legend="How do you want to pay?"
+      options={methods.map((m) => ({ value: m.id, title: m.title, description: m.description }))}
+      defaultValue={methods[0].id}
+    />
+    <Problem text={problem} />
+    <Submit busy="One moment…">Place order, {total}</Submit>
+  </form>
+)}

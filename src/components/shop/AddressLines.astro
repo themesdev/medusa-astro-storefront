@@ -1,0 +1,28 @@
+---
+import type { HttpTypes } from "@medusajs/types"
+
+import { cn } from "@/lib/utils"
+
+interface Props {
+  address: Partial<
+    Pick<HttpTypes.StoreCustomerAddress, "first_name" | "last_name" | "address_1" | "address_2" | "postal_code" | "city" | "province">
+  >
+  country?: string
+  class?: string
+}
+const { address: a, country, class: className } = Astro.props
+const lines = [
+  `${a.first_name ?? ""} ${a.last_name ?? ""}`.trim(),
+  a.address_1,
+  a.address_2,
+  `${a.postal_code ?? ""} ${a.city ?? ""}`.trim(),
+  a.province,
+  country,
+].filter(Boolean)
+---
+
+<address class={cn("break-words text-muted-foreground not-italic", className)}>
+  {lines.map((line) => (
+    <span class="block">{line}</span>
+  ))}
+</address>

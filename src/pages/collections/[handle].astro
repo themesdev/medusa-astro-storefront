@@ -1,0 +1,21 @@
+---
+import { getCollection } from "@/lib/data/products"
+import { shop } from "@/lib/shop"
+import Listing from "@/components/shop/Listing.astro"
+import Shop from "@/layouts/Shop.astro"
+
+const collection = await getCollection(Astro, Astro.params.handle!)
+if (!collection) return new Response(null, { status: 404 })
+const { title, description, image } = collection
+const path = `/collections/${collection.handle}`
+---
+
+<Shop title={title} description={description || undefined} canonical={path} image={image}>
+  <Listing
+    title={title}
+    description={description}
+    path={path}
+    crumbs={[{ label: "Home", href: "/" }, { label: shop.all, href: "/products" }, { label: title }]}
+    filter={{ collectionId: collection.id }}
+  />
+</Shop>

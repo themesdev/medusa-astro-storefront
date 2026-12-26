@@ -1,0 +1,95 @@
+---
+import type { HttpTypes } from "@medusajs/types"
+import { ChevronDown } from "@lucide/astro"
+import { actions } from "astro:actions"
+
+import { addressValues } from "@/lib/address"
+import { getCustomer } from "@/lib/data/customer"
+import { countryGroups, getMarket, listRegions } from "@/lib/data/regions"
+import { formState } from "@/lib/forms"
+import { cn } from "@/lib/utils"
+import AddressFields from "@/components/form/AddressFields.astro"
+import { control } from "@/components/form/control"
+import Problem from "@/components/form/Problem.astro"
+import Submit from "@/components/form/Submit.astro"
+import TextField from "@/components/form/TextField.astro"
+import TextLink from "@/components/form/TextLink.astro"
+
+/** Step 1: who it is for and where it goes. */
+interface Props {
+  cart: HttpTypes.StoreCart
+}
+const { cart } = Astro.props
+const state = formState(Astro.getActionResult(actions.checkout.details))
+const [regions, market, customer] = await Promise.all([listRegions(Astro), getMarket(Astro), getCustomer(Astro)])
+const countries = countryGroups(regions)
+const reachable = new Set(countries.flatMap((g) => g.countries.map((c) => c.code)))
+const saved = (customer?.addresses ?? [])
+  .filter((a) => reachable.has(a.country_code ?? ""))
+  .sort((a, b) => Number(b.is_default_shipping) - Number(a.is_default_shipping))
+  .map((a) => ({ label: [a.address_1, a.city].filter(Boolean).join(", "), values: addressValues(a) }))
+
+// What this bag already knows, then the address from the account, then nothing.
+const typed = cart.shipping_address
+const known = typed?.address_1 ? addressValues(typed) : saved[0]?.values
+const initial = {
+  ...addressValues({ first_name: customer?.first_name, last_name: customer?.last_name, phone: customer?.phone }),
+  ...known,
+  country_code: known?.country_code || typed?.country_code || market.country,
+}
+const street = state.values?.address_1 ?? initial.address_1
+---
+
+<p class="mb-5 text-[15px] text-muted-foreground">
+  {customer ? (
+    `Signed in as ${customer.email}. This order goes in your account.`
+  ) : (
+    <>
+      You can order without an account. Do you have one? <TextLink href="/account/sign-in?next=/checkout">Sign in</TextLink>
+    </>
+  )}
+</p>
+<form method="post" action={actions.checkout.details.queryString} novalidate class="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+  <Problem text={state.message} class="sm:col-span-2" />
+  <TextField name="email" label="Email" type="email" autocomplete="email" state={state} value={cart.email ?? customer?.email} wide />
+  {/* Fills in the fields below it, so it only shows when its script is there. */}
+  {saved.length > 1 ? (
+    <div hidden data-saved={JSON.stringify(saved.map((a) => a.values))} class="flex flex-col gap-1.5 sm:col-span-2 [&[hidden]]:hidden">
+      <label for="saved_address" class="text-[15px] leading-snug font-medium">
+        Your saved addresses
+      </label>
+      <div class="relative">
+        <select id="saved_address" class={cn(control, "appearance-none truncate pr-10")}>
+          <option value="" disabled selected={!saved.some((a) => a.values.address_1 === street)}>
+            Choose an address
+          </option>
+          {saved.map((a, i) => (
+            <option value={i} selected={a.values.address_1 === street}>
+              {a.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown class="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2" aria-hidden="true" />
+      </div>
+    </div>
+  ) : null}
+  <AddressFields state={state} initial={initial} countries={countries} />
+  <Submit busy="Saving…" class="mt-2 sm:col-span-2">
+    Continue to delivery
+  </Submit>
+</form>
+
+<script>
+  const box = document.querySelector<HTMLElement>("[data-saved]")
+  if (box) {
+    const saved = JSON.parse(box.dataset.saved!) as Record<string, string>[]
+    const form = box.closest("form")!
+    box.hidden = false
+    box.querySelector("select")!.addEventListener("change", (e) => {
+      for (const [name, value] of Object.entries(saved[Number((e.target as HTMLSelectElement).value)])) {
+        const field = form.elements.namedItem(name)
+        if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) field.value = value
+      }
+    })
+  }
+</script>

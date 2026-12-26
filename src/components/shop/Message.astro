@@ -1,0 +1,16 @@
+---
+/** One thing to say in the middle of the page. The buttons go inside. */
+interface Props {
+  title: string
+  text: string
+}
+const { title, text } = Astro.props
+---
+
+<div class="mx-auto flex w-full max-w-[1360px] flex-1 flex-col items-center justify-center px-6 py-28 text-center">
+  <h1 class="text-[36px] leading-[1.06] font-semibold tracking-[-0.022em] text-balance lg:text-[48px]">{title}</h1>
+  <p class="mt-3 max-w-[46ch] text-[17px] leading-[1.5] text-muted-foreground">{text}</p>
+  <div class="mt-7 flex flex-wrap justify-center gap-3">
+    <slot />
+  </div>
+</div>

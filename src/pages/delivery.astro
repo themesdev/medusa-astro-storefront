@@ -1,0 +1,51 @@
+---
+import { shop } from "@/lib/shop"
+import Breadcrumbs from "@/components/blocks/Breadcrumbs.astro"
+import Shop from "@/layouts/Shop.astro"
+
+const title = "Delivery, returns and repairs"
+
+// Sample text. Replace it with how your shop really works before you open.
+const sections = [
+  {
+    title: "Delivery",
+    text: [
+      "We pack orders on working days. What you order before three in the afternoon leaves the same day.",
+      "You see the price for your address at checkout, before you pay. Larger orders travel free.",
+    ],
+  },
+  {
+    title: "Returns",
+    text: [
+      "You have 30 days to change your mind. Send the bag back unused and you get your money back within five days of it arriving here.",
+      "Email us your order number and we send you a label.",
+    ],
+  },
+  {
+    title: "Repairs",
+    text: [
+      "Repairs are free for the first five years. After that we tell you the price before we start.",
+      "Clean the bag, send us a photo of what is broken, and we tell you how long it will take.",
+    ],
+  },
+]
+---
+
+<Shop title={title} description={`How ${shop.name} delivers, takes back and repairs your order.`} canonical="/delivery">
+  <div class="mx-auto w-full max-w-[1360px] px-6 pt-6 pb-20 lg:px-10 lg:pt-8 lg:pb-28">
+    <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: title }]} />
+    <h1 class="mt-6 max-w-[18ch] text-[36px] leading-[1.06] font-semibold tracking-[-0.022em] text-balance lg:text-[48px]">{title}</h1>
+    <div class="mt-10 divide-y divide-border border-t border-border">
+      {sections.map((s) => (
+        <section class="grid gap-3 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
+          <h2 class="text-[22px] leading-[1.25] font-semibold tracking-[-0.01em]">{s.title}</h2>
+          <div class="max-w-[62ch] space-y-4 text-[17px] leading-[1.6]">
+            {s.text.map((t) => (
+              <p>{t}</p>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+</Shop>

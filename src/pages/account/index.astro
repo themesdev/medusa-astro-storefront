@@ -1,0 +1,68 @@
+---
+import { Package } from "@lucide/astro"
+
+import { bagLines } from "@/lib/bag-view"
+import { locale } from "@/lib/config-public"
+import { getCustomer, listMyOrders, ORDERS_PER_PAGE, orderStatus, signInFor } from "@/lib/data/customer"
+import { money } from "@/lib/money"
+import Empty from "@/components/shop/Empty.astro"
+import PageLinks from "@/components/shop/PageLinks.astro"
+import Photo from "@/components/shop/Photo.astro"
+import Account from "@/layouts/Account.astro"
+
+const customer = await getCustomer(Astro)
+if (!customer) return Astro.redirect(signInFor("/account"))
+
+const PHOTOS = 3
+const page = Math.min(10_000, Math.max(1, Math.floor(Number(Astro.url.searchParams.get("page"))) || 1))
+const { orders, count } = await listMyOrders(Astro, page)
+const date = new Intl.DateTimeFormat(locale, { dateStyle: "long" })
+---
+
+<Account customer={customer} title="Your orders">
+  {orders.length ? (
+    <ul class="mt-8 divide-y divide-border border-y border-border">
+      {orders.map((order) => {
+        const lines = bagLines(order)
+        const more = lines.length - PHOTOS
+        return (
+          <li class="relative flex flex-wrap items-center gap-x-6 gap-y-4 py-6">
+            <div class="min-w-0 flex-1 basis-full sm:basis-[240px]">
+              <h2 class="text-[18px] leading-[1.3] font-semibold tracking-[-0.008em]">
+                <a
+                  href={`/account/orders/${order.id}`}
+                  class="rounded-sm outline-none hover:underline hover:underline-offset-4 after:absolute after:inset-0 focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  Order {order.display_id}
+                </a>
+              </h2>
+              <p class="mt-1 text-[15px] leading-[1.5] text-muted-foreground">
+                {date.format(new Date(order.created_at))}
+                <br />
+                <span class="text-foreground">{orderStatus(order)}</span>
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              {lines.slice(0, PHOTOS).map((line) => (
+                <span class="relative aspect-[4/5] w-14 overflow-hidden rounded-lg bg-muted">
+                  <Photo src={line.image} alt={line.title} sizes="56px" />
+                </span>
+              ))}
+              {more > 0 ? <span class="px-1 text-[15px] text-muted-foreground">and {more} more</span> : null}
+            </div>
+            <p class="ml-auto text-right text-[16px] font-medium tabular-nums sm:w-24">{money(order.total, order.currency_code)}</p>
+          </li>
+        )
+      })}
+    </ul>
+  ) : (
+    <Empty
+      title={page > 1 ? "Nothing on this page" : "No orders yet"}
+      text="What you order while you are signed in shows up here."
+      action={page > 1 ? { label: "Back to your orders", href: "/account" } : { label: "See all products", href: "/products" }}
+    >
+      <Package class="size-5" aria-hidden="true" />
+    </Empty>
+  )}
+  <PageLinks page={page} pages={Math.ceil(count / ORDERS_PER_PAGE)} href={(page) => `/account?page=${page}`} labels={["Newer", "Older"]} />
+</Account>

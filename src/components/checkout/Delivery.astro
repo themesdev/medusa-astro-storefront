@@ -1,0 +1,42 @@
+---
+import type { HttpTypes } from "@medusajs/types"
+import { actions } from "astro:actions"
+
+import { listDeliveryOptions } from "@/lib/data/cart"
+import { formState } from "@/lib/forms"
+import { money } from "@/lib/money"
+import { shop } from "@/lib/shop"
+import Notice from "@/components/form/Notice.astro"
+import Problem from "@/components/form/Problem.astro"
+import { RadioList } from "@/components/form/radio-list"
+import Submit from "@/components/form/Submit.astro"
+
+/** Step 2: how it gets there. The options and their prices come from Medusa, for this address. */
+interface Props {
+  cart: HttpTypes.StoreCart
+}
+const { cart } = Astro.props
+const state = formState(Astro.getActionResult(actions.checkout.delivery))
+const options = await listDeliveryOptions(cart)
+---
+
+{options.length ? (
+  <form method="post" action={actions.checkout.delivery.queryString} class="grid gap-6">
+    <RadioList
+      id="option"
+      name="option"
+      legend="How should it reach you?"
+      options={options.map((o) => ({
+        value: o.id,
+        title: o.name,
+        description: o.amount ? money(o.amount, cart.currency_code) : "Free",
+      }))}
+      defaultValue={cart.shipping_methods?.[0]?.shipping_option_id ?? options[0].id}
+      error={state.errors.option}
+    />
+    <Problem text={state.message} />
+    <Submit busy="Saving…">Continue to payment</Submit>
+  </form>
+) : (
+  <Notice>We cannot deliver to this address yet. Change your address, or email {shop.email} and we look at it together.</Notice>
+)}

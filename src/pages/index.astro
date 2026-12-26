@@ -1,0 +1,111 @@
+---
+import { ArrowRight, Check } from "@lucide/astro"
+
+import { listCategories, listProducts } from "@/lib/data/products"
+import { shop } from "@/lib/shop"
+import { cn } from "@/lib/utils"
+import Photo from "@/components/shop/Photo.astro"
+import ProductGrid from "@/components/shop/ProductGrid.astro"
+import { buttonVariants } from "@/components/ui/button"
+import Shop from "@/layouts/Shop.astro"
+
+const { home, about } = shop
+const [categories, { products }] = await Promise.all([listCategories(Astro), listProducts(Astro, { limit: 8 })])
+const pictured = categories.filter((c) => c.image).slice(0, 3)
+const h2 = "text-[30px] leading-[1.1] font-semibold tracking-[-0.018em] text-balance lg:text-[38px]"
+---
+
+<Shop canonical="/">
+  <section class="mx-auto w-full max-w-[1360px] px-6 pt-4 lg:px-10 lg:pt-6">
+    <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted sm:aspect-[2/1] lg:aspect-auto lg:h-[min(56vh,600px)] lg:min-h-[400px]">
+      <Photo src={home.photo.src} alt={home.photo.alt} eager sizes="(min-width: 1360px) 1280px, 100vw" class="object-[60%_62%]" />
+    </div>
+    <div class="mt-8 grid gap-6 lg:mt-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-16">
+      <h1 class="max-w-[16ch] text-[42px] leading-[1.02] font-semibold tracking-[-0.026em] text-balance lg:text-[64px] lg:leading-none lg:tracking-[-0.032em]">
+        {home.title}
+      </h1>
+      <div>
+        <p class="max-w-[46ch] text-[18px] leading-[1.5] text-muted-foreground">{home.text}</p>
+        <a href={home.action.href} class={cn(buttonVariants(), "mt-6 h-12 rounded-lg px-6 text-[16px]")}>
+          {home.action.label}
+          <ArrowRight aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {products.length ? (
+    <section aria-labelledby="new" class="mx-auto w-full max-w-[1360px] px-6 pt-20 lg:px-10 lg:pt-28">
+      <div class="flex items-end justify-between gap-6">
+        <h2 id="new" class={h2}>
+          New in the shop
+        </h2>
+        <a
+          href="/products"
+          class="shrink-0 rounded-sm pb-1 text-[16px] font-medium underline underline-offset-4 outline-none hover:decoration-2 focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          See all
+        </a>
+      </div>
+      <div class="mt-8">
+        <ProductGrid products={products} />
+      </div>
+    </section>
+  ) : null}
+
+  {pictured.length ? (
+    <section aria-labelledby="categories" class="mx-auto w-full max-w-[1360px] px-6 pt-20 lg:px-10 lg:pt-28">
+      <h2 id="categories" class={h2}>
+        Where are you taking it?
+      </h2>
+      <ul class="mt-8 grid gap-x-5 gap-y-10 sm:grid-cols-3">
+        {pictured.map((c) => (
+          <li class="group relative">
+            <div class="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted sm:aspect-[4/5]">
+              <Photo
+                src={c.image}
+                alt=""
+                sizes="(min-width: 640px) 33vw, 100vw"
+                class="transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
+              />
+            </div>
+            <h3 class="mt-4 text-[20px] leading-[1.25] font-semibold tracking-[-0.008em]">
+              <a
+                href={`/categories/${c.handle}`}
+                class="outline-none group-hover:underline group-hover:underline-offset-4 after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+              >
+                {c.title}
+              </a>
+            </h3>
+            {c.description ? <p class="mt-1 max-w-[38ch] text-[16px] leading-[1.5] text-muted-foreground">{c.description}</p> : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ) : null}
+
+  <section aria-labelledby="about" class="mx-auto w-full max-w-[1360px] px-6 py-20 lg:px-10 lg:py-28">
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-16">
+      <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
+        <Photo src={about.photo.src} alt={about.photo.alt} sizes="(min-width: 1024px) 58vw, 100vw" />
+      </div>
+      <div>
+        <h2 id="about" class={h2}>
+          {about.title}
+        </h2>
+        <p class="mt-4 max-w-[48ch] text-[17px] leading-[1.55] text-muted-foreground">{about.text}</p>
+        <ul class="mt-6 grid gap-3 text-[16px] leading-[1.45]">
+          {about.points.map((p) => (
+            <li class="flex gap-3">
+              <Check class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+              {p}
+            </li>
+          ))}
+        </ul>
+        <a href={about.action.href} class={cn(buttonVariants({ variant: "outline" }), "mt-8 h-12 rounded-lg px-5 text-[16px]")}>
+          {about.action.label}
+        </a>
+      </div>
+    </div>
+  </section>
+</Shop>
